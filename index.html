@@ -81,7 +81,6 @@
 </div>
 
 <script>
-    // ⚠️여기에 본인의 구글 앱스 스크립트 웹 앱 URL 주소를 반드시 붙여넣으세요!
     const API_URL = "https://script.google.com/macros/s/AKfycbzb6lxYMzNqnPfU4CvswMcR94h0JqBstwrVAe2uoqwfDWhWbi_OmmBWSO1-kvJNyRAGSA/exec"; 
 
     let records = [];
@@ -90,6 +89,24 @@
     function formatCurrency(input) {
         let value = input.value.replace(/[^0-9]/g, '');
         input.value = value ? parseInt(value).toLocaleString() : '';
+    }
+
+    // 날짜 포맷 안전 변환기 (어떤 형태의 날짜든 YYYY-MM-DD 숫자로 강제 통일)
+    function convertToNumericDate(dateStr) {
+        try {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) {
+                // 만약 날짜 변환이 실패하면 원래 텍스트에서 숫자 패턴만 추출 시도
+                const match = dateStr.match(/\d{4}-\d{2}-\d{2}/);
+                return match ? match[0] : dateStr;
+            }
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        } catch (e) {
+            return dateStr;
+        }
     }
 
     async function loadData() {
@@ -128,12 +145,12 @@
             const li = document.createElement('li');
             li.className = 'history-item';
             
-            // 시차 에러 방지를 위해 앞의 YYYY-MM-DD 글자만 안전하게 추출
-            const cleanDate = r.date.substring(0,10);
+            // 날짜 출력 시 영문 표기를 숫자로 강제 필터링하여 출력
+            const numericDate = convertToNumericDate(r.date);
             
             li.innerHTML = `
                 <div class="item-info">
-                    <span class="item-date">${cleanDate}</span>
+                    <span class="item-date">${numericDate}</span>
                     <span class="item-desc">${r.description}</span>
                 </div>
                 <div class="item-right">
@@ -178,8 +195,7 @@
         const r = records.find(item => item.id == id);
         if(!r) return;
         
-        // 날짜 파싱 오류 차단
-        document.getElementById('date').value = r.date.substring(0,10);
+        document.getElementById('date').value = convertToNumericDate(r.date);
         document.getElementById('type').value = r.type;
         document.getElementById('amount').value = parseInt(r.amount).toLocaleString();
         document.getElementById('description').value = r.description;
