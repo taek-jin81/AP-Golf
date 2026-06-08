@@ -1,292 +1,135 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
-
-<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1409/1409946.png">
-<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/1409/1409946.png">
-    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AP골프 적립금 현황</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1409/1409946.png">
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/1409/1409946.png">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
-            --primary: #1b5e20;
-            --primary-light: #e8f5e9;
-            --income: #2962ff;
-            --income-light: #e3f2fd;
-            --expense: #d50000;
-            --expense-light: #ffebee;
-            --text-main: #212121;
-            --text-muted: #757575;
-            --card-bg: #ffffff;
-            --body-bg: #f8f9fa;
+            --golf-dark: #123119; --golf-primary: #1e4620; --golf-field: #2e7d32; --golf-accent: #d4af37;
+            --income: #0d47a1; --expense: #b71c1c; --bg-main: #f4f6f4; --text-main: #1c281f; --text-muted: #66776a;
         }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f1f3f5;
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            background: var(--body-bg);
-            min-height: 100vh;
-            box-sizing: border-box;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        /* 헤더 스타일 */
-        header {
-            text-align: center;
-            padding: 10px 0;
-        }
-        header h1 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--primary);
-            margin: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        /* 캡처할 영역 (공유 대상) */
-        #captureArea {
-            background: var(--body-bg);
-            padding: 4px;
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        /* 대시보드 카드 */
-        .balance-card {
-            background: linear-gradient(135deg, #2e7d32, #1b5e20);
-            color: white;
-            border-radius: 16px;
-            padding: 24px;
-            text-align: center;
-            box-shadow: 0 8px 16px rgba(27, 94, 32, 0.15);
-        }
-        .balance-label {
-            font-size: 13px;
-            opacity: 0.85;
-            font-weight: 500;
-            letter-spacing: 0.5px;
-        }
-        .balance-amount {
-            font-size: 28px;
-            font-weight: 800;
-            margin-top: 6px;
-        }
-
-        /* 입력 폼 카드 */
-        .form-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .form-row {
-            display: flex;
-            gap: 10px;
-        }
-        input, select {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            box-sizing: border-box;
-            font-size: 14px;
-            background-color: #fafafa;
-            color: var(--text-main);
-            transition: all 0.2s;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-            background-color: #fff;
-        }
-        
-        /* 버튼 공통 스타일 */
-        .btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .btn-primary { background-color: var(--primary); color: white; }
-        .btn-primary:active { background-color: #113d14; }
-        .btn-outline { background-color: #ffffff; color: #333; border: 1px solid #ccc; margin-top: 8px;}
-        .btn-outline:active { background-color: #f1f3f5; }
-
-        /* 히스토리 섹션 */
-        .history-section {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .section-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-main);
-            padding-left: 4px;
-        }
-        .history-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .history-item {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
-        }
-        .item-info { display: flex; flex-direction: column; gap: 4px; }
-        .item-date { font-size: 11px; color: var(--text-muted); font-weight: 500; }
-        .item-desc { font-weight: 600; font-size: 15px; color: var(--text-main); }
-        
-        .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; background-color: var(--bg-main); color: var(--text-main); -webkit-font-smoothing: antialiased; }
+        .container { max-width: 480px; margin: 0 auto; background: var(--bg-main); min-height: 100vh; padding: 16px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; }
+        header { text-align: center; padding: 12px 0; border-bottom: 2px solid var(--golf-accent); background-color: var(--golf-dark); margin: -16px -16px 0 -16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        header h1 { font-size: 21px; font-weight: 800; color: #ffffff; margin: 0; letter-spacing: 1px; }
+        header h1 span { color: var(--golf-accent); }
+        #captureArea { display: flex; flex-direction: column; gap: 16px; }
+        .balance-card { background: linear-gradient(135deg, var(--golf-primary), var(--golf-dark)); color: white; border-radius: 20px; padding: 26px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 8px 20px rgba(18, 49, 25, 0.2); border: 1px solid rgba(212, 175, 55, 0.3); }
+        .balance-card::before { content: "⛳"; position: absolute; right: -15px; bottom: -15px; font-size: 100px; opacity: 0.06; }
+        .balance-label { font-size: 14px; opacity: 0.9; font-weight: 500; color: var(--golf-accent); }
+        .balance-amount { font-size: 32px; font-weight: 800; margin-top: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .form-card { background: #ffffff; border-radius: 20px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; border: 1px solid #e2ebd4; }
+        .form-row { display: flex; gap: 10px; }
+        input, select { flex: 1; padding: 14px; border: 1px solid #d0ded0; border-radius: 12px; box-sizing: border-box; font-size: 14px; background-color: #f9fbf9; }
+        input:focus, select:focus { outline: none; border-color: var(--golf-field); background-color: #fff; box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1); }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-primary { background-color: var(--golf-primary); color: white; border: 1px solid var(--golf-dark); }
+        .btn-outline { background-color: #ffffff; color: var(--golf-primary); border: 1px solid var(--golf-primary); }
+        .btn-kakao { background-color: #fee500; color: #191919; font-weight: 700; }
+        .history-section { display: flex; flex-direction: column; gap: 10px; }
+        .section-title { font-size: 15px; font-weight: 700; color: var(--golf-dark); padding-left: 4px; }
+        .history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+        .history-item { background: #ffffff; border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #eef2ee; }
+        .item-info { display: flex; flex-direction: column; gap: 5px; }
+        .item-date { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .item-desc { font-weight: 600; font-size: 15px; }
+        .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
         .item-amount { font-weight: 700; font-size: 16px; }
-        
-        .income { color: var(--income); }
-        .expense { color: var(--expense); }
-        
-        .btn-edit {
-            background: #f1f3f5;
-            color: #495057;
-            padding: 4px 10px;
-            font-size: 12px;
-            font-weight: 600;
-            border-radius: 6px;
-            width: auto;
-            border: none;
-            cursor: pointer;
-        }
-        .btn-edit:active { background-color: #e9ecef; }
+        .income { color: var(--income); } .expense { color: var(--expense); }
+        .btn-edit { background: #f0f4f0; color: var(--golf-primary); padding: 5px 12px; font-size: 12px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; }
+        #loading { text-align: center; color: var(--golf-primary); font-weight: 700; padding: 40px; font-size: 15px; background: white; border-radius: 20px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <header>
-        <h1>⛳ AP골프 적립금 현황</h1>
-    </header>
+    <header><h1>⛳ AP GOLF <span>적립금 현황</span></h1></header>
     
     <div class="form-card">
         <input type="hidden" id="editId" value="">
         <div class="form-row">
             <input type="date" id="date">
-            <select id="type">
-                <option value="수입">수입 (+)</option>
-                <option value="지출">지출 (-)</option>
-            </select>
+            <select id="type"><option value="수입">수입 (+)</option><option value="지출">지출 (-)</option></select>
         </div>
-        <div class="form-row">
-            <input type="text" id="amount" placeholder="금액을 입력하세요" oninput="formatCurrency(this)">
-        </div>
-        <div class="form-row">
-            <input type="text" id="description" placeholder="내역 설명 (예: 6월 정기라운딩 회비)">
-        </div>
+        <div class="form-row"><input type="text" id="amount" placeholder="금액을 입력하세요" oninput="formatCurrency(this)"></div>
+        <div class="form-row"><input type="text" id="description" placeholder="내역 설명 (예: 6월 라운딩 회비)"></div>
         <button id="btnSave" class="btn btn-primary" onclick="saveRecord()">내역 저장하기</button>
     </div>
 
-    <div id="captureArea">
+    <div id="loading">⛳ 그린에서 데이터를 불러오는 중...</div>
+
+    <div id="captureArea" style="display:none;">
         <div class="balance-card">
-            <div class="balance-label">모임 총 적립금 현황</div>
+            <div class="balance-label">AP GOLF 총 적립금</div>
             <div class="balance-amount" id="totalBalance">0원</div>
         </div>
-
         <div class="history-section">
-            <div class="section-title">적립금 입출금 히스토리</div>
-            <ul class="history-list" id="historyList">
-                </ul>
+            <div class="section-title">📝 입출금 히스토리 (최신순)</div>
+            <ul class="history-list" id="historyList"></ul>
         </div>
     </div>
-    <button class="btn btn-outline" onclick="shareAsImage()">📋 현황 이미지로 카톡 공유하기</button>
+
+    <button class="btn btn-outline" onclick="shareAsImage()">📸 현황 이미지 캡처 후 공유</button>
+    <button class="btn btn-kakao" onclick="shareLink()">💛 단톡방에 실시간 앱 주소 공유</button>
 </div>
 
 <script>
-    // 각 데이터의 고유 식별을 위해 ID 기반 시스템으로 변경 및 데이터 동기화
-    let records = JSON.parse(localStorage.getItem('golfRecords3')) || [];
+    // ⚠️ [중요] 아래 큰따옴표 내부에 방금 2단계에서 복사한 구글 웹 앱 URL 주소를 넣어주세요!
+    const API_URL = "https://script.google.com/macros/s/AKfycbzb6lxYMzNqnPfU4CvswMcR94h0JqBstwrVAe2uoqwfDWhWbi_OmmBWSO1-kvJNyRAGSA/exec"; 
+
+    let records = [];
     document.getElementById('date').value = new Date().toISOString().substring(0, 10);
 
-    // [기능 추가] 금액 입력란 자릿수 표시 (천단위 콤마 실시간 변환)
     function formatCurrency(input) {
-        // 숫자만 남기기
         let value = input.value.replace(/[^0-9]/g, '');
-        if(value) {
-            // 천단위 콤마 추가
-            input.value = parseInt(value).toLocaleString();
-        } else {
-            input.value = '';
+        input.value = value ? parseInt(value).toLocaleString() : '';
+    }
+
+    async function loadData() {
+        document.getElementById('loading').style.display = "block";
+        document.getElementById('captureArea').style.display = "none";
+        try {
+            const response = await fetch(API_URL);
+            records = await response.json();
+            updateUI();
+        } catch (error) {
+            alert("구글 연동 실패. API 주소를 확인하세요.");
+        } finally {
+            document.getElementById('loading').style.display = "none";
+            document.getElementById('captureArea').style.display = "block";
         }
     }
 
     function updateUI() {
         const historyList = document.getElementById('historyList');
         const totalBalance = document.getElementById('totalBalance');
-        
         historyList.innerHTML = '';
         let total = 0;
 
-        // 1. 전체 잔액 계산 (등록 순서대로 누적 계산 필요)
         records.forEach(r => {
             const amountNum = parseInt(r.amount);
-            if (r.type === '수입') total += amountNum;
-            else total -= amountNum;
+            if (r.type === '수입') total += amountNum; else total -= amountNum;
         });
 
-        // 2. [요구사항 반영] 히스토리를 '날짜 순(최근 날짜가 위로)' 정렬
-        // 날짜가 같으면 최근에 등록된 데이터가 위로 오도록 정렬합니다.
         const sortedRecords = [...records].sort((a, b) => {
-            if (b.date !== a.date) {
-                return b.date.localeCompare(a.date); // 날짜 내림차순
-            }
-            return b.id - a.id; // 동일 날짜 내 등록 ID 내림차순
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return b.id - a.id;
         });
 
-        // 3. 정렬된 데이터를 바탕으로 화면에 리스트 출력
         sortedRecords.forEach(r => {
             const amountNum = parseInt(r.amount);
             const li = document.createElement('li');
             li.className = 'history-item';
             li.innerHTML = `
                 <div class="item-info">
-                    <span class="item-date">${r.date}</span>
+                    <span class="item-date">${r.date.substring(0,10)}</span>
                     <span class="item-desc">${r.description}</span>
                 </div>
                 <div class="item-right">
@@ -294,108 +137,76 @@
                         ${r.type === '수입' ? '+' : '-'}${amountNum.toLocaleString()}원
                     </span>
                     <button class="btn-edit" onclick="editRecord(${r.id})">수정</button>
-                </div>
-            `;
+                </div>`;
             historyList.appendChild(li);
         });
-
         totalBalance.innerText = total.toLocaleString() + '원';
-        localStorage.setItem('golfRecords3', JSON.stringify(records));
     }
 
-    function saveRecord() {
+    async function saveRecord() {
         const date = document.getElementById('date').value;
         const type = document.getElementById('type').value;
-        // 입력 칸에 들어있는 콤마(,)를 제거하고 숫자로 변환
         const rawAmount = document.getElementById('amount').value.replace(/,/g, '');
         const description = document.getElementById('description').value;
         const editId = document.getElementById('editId').value;
 
-        if (!date || !rawAmount || !description) {
-            alert('내용을 모두 입력해 주세요.');
-            return;
-        }
+        if (!date || !rawAmount || !description) { alert('빈칸을 모두 입력해 주세요.'); return; }
 
-        const amount = parseInt(rawAmount);
+        const id = editId === "" ? Date.now() : parseInt(editId);
+        const recordData = { id, date, type, amount: parseInt(rawAmount), description, action: editId === "" ? "add" : "edit" };
 
-        if (editId === "") {
-            // 신규 등록 (고유 ID로 타임스탬프 활용)
-            const recordData = { id: Date.now(), date, type, amount, description };
-            records.push(recordData);
-        } else {
-            // 기존 데이터 수정
-            const targetIndex = records.findIndex(r => r.id == editId);
-            if(targetIndex !== -1) {
-                records[targetIndex].date = date;
-                records[targetIndex].type = type;
-                records[targetIndex].amount = amount;
-                records[targetIndex].description = description;
-            }
+        document.getElementById('loading').style.display = "block";
+        document.getElementById('captureArea').style.display = "none";
+        
+        try {
+            await fetch(API_URL, { method: 'POST', body: JSON.stringify(recordData) });
+            document.getElementById('amount').value = '';
+            document.getElementById('description').value = '';
             document.getElementById('editId').value = "";
             document.getElementById('btnSave').innerText = "내역 저장하기";
+            await loadData();
+        } catch (e) {
+            alert("클라우드 저장 실패");
         }
-
-        document.getElementById('amount').value = '';
-        document.getElementById('description').value = '';
-
-        updateUI();
     }
 
     function editRecord(id) {
-        // ID를 기준으로 수정할 아이템 찾기
         const r = records.find(item => item.id == id);
         if(!r) return;
-
-        document.getElementById('date').value = r.date;
+        document.getElementById('date').value = r.date.substring(0,10);
         document.getElementById('type').value = r.type;
-        // 수정 모드 진입 시 금액에 콤마 포맷 적용
-        document.getElementById('amount').value = r.amount.toLocaleString();
+        document.getElementById('amount').value = parseInt(r.amount).toLocaleString();
         document.getElementById('description').value = r.description;
-        
         document.getElementById('editId').value = id;
         document.getElementById('btnSave').innerText = "내역 수정 완료";
         window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
-    async function shareAsImage() {
-        const captureArea = document.getElementById('captureArea');
-        
-        try {
-            const canvas = await html2canvas(captureArea, {
-                backgroundColor: '#f1f3f5',
-                scale: 2 
-            });
-            
-            canvas.toBlob(async (blob) => {
-                if (!blob) {
-                    alert('이미지 생성에 실패했습니다.');
-                    return;
-                }
-                
-                const file = new File([blob], 'ap_golf_status.png', { type: 'image/png' });
-                
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: 'AP골프 적립금 현황',
-                        text: 'AP골프 모임의 적립금 현황 이미지입니다.'
-                    });
-                } else {
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    a.download = 'ap_golf_status.png';
-                    a.click();
-                    alert('공유 기능이 지원되지 않는 브라우저입니다. 이미지가 다운로드 폴더에 저장되었습니다.');
-                }
-            }, 'image/png');
-            
-        } catch (error) {
-            console.error('공유 중 오류 발생:', error);
-            alert('이미지 변환 중 오류가 발생했습니다.');
+    function shareLink() {
+        if (navigator.share) {
+            navigator.share({ title: 'AP골프 적립금 현황', text: '실시간 적립금 현황 앱입니다.', url: window.location.href });
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            alert('주소가 복사되었습니다. 단톡방에 붙여넣기 해주세요!');
         }
     }
 
-    updateUI();
+    async function shareAsImage() {
+        const captureArea = document.getElementById('captureArea');
+        try {
+            const canvas = await html2canvas(captureArea, { backgroundColor: '#f1f3f5', scale: 2 });
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], 'ap_golf.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: 'AP골프 현황' });
+                } else {
+                    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ap_golf.png'; a.click();
+                }
+            }, 'image/png');
+        } catch (e) { alert('이미지 변환 실패'); }
+    }
+
+    loadData();
 </script>
 </body>
 </html>
