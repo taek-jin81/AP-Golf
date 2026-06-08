@@ -25,12 +25,13 @@
         .balance-card::before { content: "⛳"; position: absolute; right: -15px; bottom: -15px; font-size: 100px; opacity: 0.06; }
         .balance-label { font-size: 14px; opacity: 0.9; font-weight: 500; color: var(--golf-accent); }
         .balance-amount { font-size: 32px; font-weight: 800; margin-top: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        .form-card { background: #ffffff; border-radius: 20px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; border: 1px solid #e2ebd4; }
+        .form-card { background: #ffffff; border-radius: 20px; padding: 20px; box-shadow: 0 4px 166px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; border: 1px solid #e2ebd4; }
         .form-row { display: flex; gap: 10px; }
         input, select { flex: 1; padding: 14px; border: 1px solid #d0ded0; border-radius: 12px; box-sizing: border-box; font-size: 14px; background-color: #f9fbf9; color: var(--text-main); }
         input:focus, select:focus { outline: none; border-color: var(--golf-field); background-color: #fff; box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1); }
         .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-primary { background-color: var(--golf-primary); color: white; border: 1px solid var(--golf-dark); }
+        .btn-danger { background-color: var(--expense); color: white; margin-top: -4px; display: none; } /* 삭제 버튼 스타일 */
         .btn-outline { background-color: #ffffff; color: var(--golf-primary); border: 1px solid var(--golf-primary); }
         .btn-kakao { background-color: #fee500; color: #191919; font-weight: 700; }
         .history-section { display: flex; flex-direction: column; gap: 10px; }
@@ -61,6 +62,7 @@
         <div class="form-row"><input type="text" id="amount" placeholder="금액을 입력하세요" oninput="formatCurrency(this)"></div>
         <div class="form-row"><input type="text" id="description" placeholder="내역 설명 (예: 6월 라운딩 회비)"></div>
         <button id="btnSave" class="btn btn-primary" onclick="saveRecord()">내역 저장하기</button>
+        <button id="btnDelete" class="btn btn-danger" onclick="deleteRecord()">🗑️ 내역 삭제하기</button>
     </div>
 
     <div id="loading">⛳ 그린에서 데이터를 불러오는 중...</div>
@@ -91,12 +93,10 @@
         input.value = value ? parseInt(value).toLocaleString() : '';
     }
 
-    // 날짜 포맷 안전 변환기 (어떤 형태의 날짜든 YYYY-MM-DD 숫자로 강제 통일)
     function convertToNumericDate(dateStr) {
         try {
             const d = new Date(dateStr);
             if (isNaN(d.getTime())) {
-                // 만약 날짜 변환이 실패하면 원래 텍스트에서 숫자 패턴만 추출 시도
                 const match = dateStr.match(/\d{4}-\d{2}-\d{2}/);
                 return match ? match[0] : dateStr;
             }
@@ -112,6 +112,7 @@
     async function loadData() {
         document.getElementById('loading').style.display = "block";
         document.getElementById('captureArea').style.display = "none";
+        resetForm(); // 로딩할 때 입력창 초기화 및 삭제 버튼 숨기기
         try {
             const response = await fetch(API_URL);
             records = await response.json();
@@ -135,9 +136,12 @@
             if (r.type === '수입') total += amountNum; else total -= amountNum;
         });
 
+        // ⭐ 날짜 완벽 최신순 정렬 (날짜가 같으면 ID가 큰 순서대로 정렬)
         const sortedRecords = [...records].sort((a, b) => {
-            if (b.date !== a.date) return b.date.localeCompare(a.date);
-            return b.id - a.id;
+            const timeA = new Date(convertToNumericDate(a.date)).getTime();
+            const timeB = new Date(convertToNumericDate(b.date)).getTime();
+            if (timeB !== timeA) return timeB - timeA;
+            return b.id - a.id; 
         });
 
         sortedRecords.forEach(r => {
@@ -145,7 +149,6 @@
             const li = document.createElement('li');
             li.className = 'history-item';
             
-            // 날짜 출력 시 영문 표기를 숫자로 강제 필터링하여 출력
             const numericDate = convertToNumericDate(r.date);
             
             li.innerHTML = `
@@ -181,13 +184,28 @@
         
         try {
             await fetch(API_URL, { method: 'POST', body: JSON.stringify(recordData) });
-            document.getElementById('amount').value = '';
-            document.getElementById('description').value = '';
-            document.getElementById('editId').value = "";
-            document.getElementById('btnSave').innerText = "내역 저장하기";
             await loadData();
         } catch (e) {
             alert("클라우드 저장 실패");
+        }
+    }
+
+    // 🗑️ 내역 삭제 처리 함수
+    async function deleteRecord() {
+        const editId = document.getElementById('editId').value;
+        if (!editId) return;
+
+        if (!confirm("정말로 이 내역을 삭제하시겠습니까?\n구글 장부에서도 즉시 지워집니다.")) return;
+
+        document.getElementById('loading').style.display = "block";
+        document.getElementById('captureArea').style.display = "none";
+
+        try {
+            const deleteData = { id: parseInt(editId), action: "delete" };
+            await fetch(API_URL, { method: 'POST', body: JSON.stringify(deleteData) });
+            await loadData();
+        } catch (e) {
+            alert("삭제 실패");
         }
     }
 
@@ -201,7 +219,17 @@
         document.getElementById('description').value = r.description;
         document.getElementById('editId').value = id;
         document.getElementById('btnSave').innerText = "내역 수정 완료";
+        document.getElementById('btnDelete').style.display = "block"; // 수정 모드일 때만 삭제 버튼 노출
         window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function resetForm() {
+        document.getElementById('amount').value = '';
+        document.getElementById('description').value = '';
+        document.getElementById('editId').value = "";
+        document.getElementById('btnSave').innerText = "내역 저장하기";
+        document.getElementById('btnDelete').style.display = "none"; // 삭제 버튼 다시 숨기기
+        document.getElementById('date').value = new Date().toISOString().substring(0, 10);
     }
 
     function shareLink() {
