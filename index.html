@@ -27,7 +27,7 @@
         .balance-amount { font-size: 32px; font-weight: 800; margin-top: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
         .form-card { background: #ffffff; border-radius: 20px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 12px; border: 1px solid #e2ebd4; }
         .form-row { display: flex; gap: 10px; }
-        input, select { flex: 1; padding: 14px; border: 1px solid #d0ded0; border-radius: 12px; box-sizing: border-box; font-size: 14px; background-color: #f9fbf9; }
+        input, select { flex: 1; padding: 14px; border: 1px solid #d0ded0; border-radius: 12px; box-sizing: border-box; font-size: 14px; background-color: #f9fbf9; color: var(--text-main); }
         input:focus, select:focus { outline: none; border-color: var(--golf-field); background-color: #fff; box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1); }
         .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-primary { background-color: var(--golf-primary); color: white; border: 1px solid var(--golf-dark); }
@@ -81,7 +81,7 @@
 </div>
 
 <script>
-    // ⚠️ [중요] 아래 큰따옴표 내부에 방금 2단계에서 복사한 구글 웹 앱 URL 주소를 넣어주세요!
+    // ⚠️여기에 본인의 구글 앱스 스크립트 웹 앱 URL 주소를 반드시 붙여넣으세요!
     const API_URL = "https://script.google.com/macros/s/AKfycbzb6lxYMzNqnPfU4CvswMcR94h0JqBstwrVAe2uoqwfDWhWbi_OmmBWSO1-kvJNyRAGSA/exec"; 
 
     let records = [];
@@ -127,9 +127,13 @@
             const amountNum = parseInt(r.amount);
             const li = document.createElement('li');
             li.className = 'history-item';
+            
+            // 시차 에러 방지를 위해 앞의 YYYY-MM-DD 글자만 안전하게 추출
+            const cleanDate = r.date.substring(0,10);
+            
             li.innerHTML = `
                 <div class="item-info">
-                    <span class="item-date">${r.date.substring(0,10)}</span>
+                    <span class="item-date">${cleanDate}</span>
                     <span class="item-desc">${r.description}</span>
                 </div>
                 <div class="item-right">
@@ -173,6 +177,8 @@
     function editRecord(id) {
         const r = records.find(item => item.id == id);
         if(!r) return;
+        
+        // 날짜 파싱 오류 차단
         document.getElementById('date').value = r.date.substring(0,10);
         document.getElementById('type').value = r.type;
         document.getElementById('amount').value = parseInt(r.amount).toLocaleString();
